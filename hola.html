@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gracias por aparecer en mi vida</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lato:wght@100;300;400&family=Cormorant+Garamond:ital,wght@0,300;1,300;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    /* ================================================================
+       VARIABLES
+    ================================================================ */
+    :root {
+      --blue-deep:    #04091a;
+      --blue-dark:    #060d22;
+      --blue-mid:     #0a1535;
+      --blue-rose:    #0d1a40;
+      --blue-core:    #1a3a8f;
+      --blue-bright:  #2e6de0;
+      --blue-hot:     #4a8fff;
+      --blue-light:   #90bcff;
+      --blue-pale:    #c5dcff;
+      --blue-glow:    rgba(46, 109, 224, 0.45);
+      --gold:         #7eb8ff;
+      --gold-dim:     rgba(126, 184, 255, 0.5);
+      --text-dim:     rgba(160, 200, 255, 0.6);
+      --text-soft:    rgba(190, 220, 255, 0.82);
+      --white:        #ffffff;
+      --ease-expo:    cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      background: var(--blue-deep);
+      font-family: 'Lato', sans-serif;
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ================================================================
+       FONDOS FIJOS — capas múltiples
+    ================================================================ */
+    .bg-base {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 90% 70% at 50% 35%,
+          rgba(26, 58, 143, 0.35) 0%,
+          rgba(10, 21, 53, 0.25) 45%,
+          transparent 75%),
+        radial-gradient(ellipse 60% 50% at 15% 80%,
+          rgba(15, 30, 90, 0.2) 0%,
+          transparent 55%),
+        radial-gradient(ellipse 50% 45% at 85% 15%,
+          rgba(20, 40, 110, 0.18) 0%,
+          transparent 55%),
+        linear-gradient(160deg, #04091a 0%, #060d22 50%, #04091a 100%);
+    }
+
+    /* Textura de ruido */
+    .bg-noise {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 250px 250px;
+    }
+
+    /* Vignette */
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse 100% 100% at 50% 50%,
+        transparent 55%,
+        rgba(4, 9, 26, 0.65) 100%);
+    }
+
+    /* ================================================================
+       PARTÍCULAS FLOTANTES
+    ================================================================ */
+    .particles {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(78, 143, 255, 0.55);
+      animation: p-float linear infinite;
+    }
+
+    .mini-heart {
+      position: absolute;
+      color: rgba(70, 130, 255, 0.4);
+      animation: h-float linear infinite;
+      opacity: 0;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .mini-star {
+      position: absolute;
+      color: rgba(126, 184, 255, 0.45);
+      animation: s-float linear infinite;
+      opacity: 0;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    @keyframes p-float {
+      0%   { transform: translateY(105vh) scale(0);   opacity: 0; }
+      5%   { opacity: 1; }
+      50%  { transform: translateY(50vh)  scale(1) translateX(14px); }
+      90%  { opacity: 0.4; }
+      100% { transform: translateY(-10vh) scale(1.3) translateX(-8px); opacity: 0; }
+    }
+
+    @keyframes h-float {
+      0%   { transform: translateY(110vh) rotate(0deg)   scale(0.8); opacity: 0; }
+      8%   { opacity: 0.75; }
+      50%  { transform: translateY(50vh)  rotate(14deg)  scale(1.05); }
+      92%  { opacity: 0.18; }
+      100% { transform: translateY(-10vh) rotate(24deg)  scale(1.1);  opacity: 0; }
+    }
+
+    @keyframes s-float {
+      0%   { transform: translateY(110vh) rotate(0deg)   scale(0.6); opacity: 0; }
+      8%   { opacity: 0.55; }
+      50%  { transform: translateY(48vh)  rotate(180deg) scale(1); }
+      92%  { opacity: 0.1; }
+      100% { transform: translateY(-10vh) rotate(360deg) scale(0.8); opacity: 0; }
+    }
+
+    /* ================================================================
+       LAYOUT GENERAL
+    ================================================================ */
+    main { position: relative; z-index: 10; }
+
+    section {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6rem 2rem;
+      min-height: 100vh;
+    }
+
+    /* Separador entre secciones */
+    section + section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1px;
+      height: 90px;
+      background: linear-gradient(to bottom,
+        transparent,
+        rgba(78, 143, 255, 0.4),
+        transparent);
+    }
+
+    /* ================================================================
+       UTILIDADES REVEAL
+    ================================================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.85s ease, transform 0.85s var(--ease-expo);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .d1 { transition-delay: 0.08s; }
+    .d2 { transition-delay: 0.18s; }
+    .d3 { transition-delay: 0.28s; }
+    .d4 { transition-delay: 0.38s; }
+    .d5 { transition-delay: 0.48s; }
+    .d6 { transition-delay: 0.58s; }
+
+    /* Fadein puro */
+    @keyframes fadein { to { opacity: 1; } }
+    @keyframes slidein {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================================================================
+       ORNAMENTO / DIVISOR
+    ================================================================ */
+    .ornament {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .orn-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right,
+        transparent,
+        rgba(78, 143, 255, 0.55),
+        transparent);
+    }
+
+    .orn-icon {
+      font-size: 0.9rem;
+      color: rgba(78, 143, 255, 0.5);
+      line-height: 1;
+    }
+
+    /* Label de sección */
+    .sec-label {
+      font-family: 'Lato', sans-serif;
+      font-weight: 100;
+      font-size: 0.68rem;
+      letter-spacing: 0.46em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.4rem;
+    }
+
+    .sec-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.65rem, 4vw, 2.3rem);
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.25;
+      color: var(--white);
+      margin-bottom: 3rem;
+    }
+
+    .sec-title em {
+      font-style: italic;
+      color: var(--blue-hot);
+    }
+
+    /* ================================================================
+       SECCIÓN 1 — HERO / CORAZÓN
+    ================================================================ */
+    #hero {
+      text-align: center;
+      gap: 1.8rem;
+    }
+
+    .hero-top-label {
+      font-family: 'Lato', sans-serif;
+      font-weight: 100;
+      font-size: 0.7rem;
+      letter-spacing: 0.46em;
+      text-transform: uppercase;
+      color: rgba(126, 184, 255, 0.6);
+      opacity: 0;
+      animation: fadein 1.2s 0.4s ease forwards;
+    }
+
+    /* — SVG CORAZÓN PRINCIPAL — */
+    .heart-wrap {
+      filter:
+        drop-shadow(0 0 40px rgba(46, 109, 224, 0.65))
+        drop-shadow(0 0 80px rgba(26, 58, 143, 0.35));
+      animation: heartbeat 1.75s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1);    }
+      14%       { transform: scale(1.13); }
+      28%       { transform: scale(1.01); }
+      42%       { transform: scale(1.08); }
+      56%       { transform: scale(1);    }
+    }
+
+    .heart-svg {
+      width: 260px;
+      height: 235px;
+    }
+
+    @keyframes inner-glow {
+      0%, 100% { opacity: 0.14; }
+      50%       { opacity: 0.4;  }
+    }
+
+    .hg-anim { animation: inner-glow 1.75s ease-in-out infinite; }
+
+    /* — Textos hero — */
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5.5vw, 3rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--white);
+      opacity: 0;
+      transform: translateY(28px);
+      animation: slidein 1.2s 0.85s var(--ease-expo) forwards;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--blue-hot);
+    }
+
+    .hero-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: 1.1rem;
+      color: var(--text-dim);
+      letter-spacing: 0.06em;
+      opacity: 0;
+      animation: fadein 1s 1.4s ease forwards;
+    }
+
+    .hero-ornament {
+      opacity: 0;
+      animation: fadein 1s 1.65s ease forwards;
+    }
+
+    /* ================================================================
+       SECCIÓN 2 — BARRAS (Lo que siento)
+    ================================================================ */
+    #barras {
+      background:
+        radial-gradient(ellipse 70% 60% at 50% 50%,
+          rgba(26, 58, 143, 0.15) 0%,
+          transparent 70%);
+    }
+
+    .barras-wrap {
+      max-width: 480px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 2.2rem;
+    }
+
+    .barra-row {}
+
+    .barra-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.55rem;
+    }
+
+    .barra-name {
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      font-size: 0.82rem;
+      letter-spacing: 0.18em;
+      color: var(--text-soft);
+    }
+
+    .barra-pct {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.88rem;
+      font-style: italic;
+      color: var(--blue-light);
+    }
+
+    .barra-track {
+      height: 3px;
+      background: rgba(78, 143, 255, 0.1);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .barra-fill {
+      height: 100%;
+      border-radius: 100px;
+      background: linear-gradient(to right,
+        var(--blue-core),
+        var(--blue-bright),
+        var(--blue-hot));
+      box-shadow:
+        0 0 10px rgba(78, 143, 255, 0.6),
+        0 0 22px rgba(46, 109, 224, 0.3);
+      width: 0;
+      transition: width 2s var(--ease-expo);
+    }
+
+    .barra-fill.animated { width: var(--target-w); }
+
+    /* ================================================================
+       SECCIÓN 3 — PROMESAS
+    ================================================================ */
+    #promesas {
+      background:
+        radial-gradient(ellipse 65% 55% at 60% 50%,
+          rgba(10, 21, 53, 0.3) 0%,
+          transparent 70%);
+    }
+
+    .promesas-list {
+      list-style: none;
+      max-width: 560px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .promesa-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.4rem;
+      padding: 1.6rem 1.8rem;
+      border-left: 2px solid rgba(78, 143, 255, 0.22);
+      background: rgba(10, 21, 53, 0.35);
+      transition:
+        border-color 0.35s ease,
+        background   0.35s ease,
+        transform    0.35s ease;
+      cursor: default;
+      margin-bottom: 1.2rem;
+      border-radius: 0 14px 14px 0;
+    }
+
+    .promesa-item:hover {
+      border-color: rgba(78, 143, 255, 0.65);
+      background: rgba(15, 30, 80, 0.55);
+      transform: translateX(6px);
+    }
+
+    .promesa-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-style: italic;
+      font-weight: 700;
+      color: rgba(78, 143, 255, 0.28);
+      line-height: 1;
+      min-width: 2rem;
+      user-select: none;
+    }
+
+    .promesa-body { display: flex; flex-direction: column; gap: 0.3rem; }
+
+    .promesa-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--blue-pale);
+      letter-spacing: 0.01em;
+    }
+
+    .promesa-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.94rem;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--text-dim);
+      line-height: 1.7;
+    }
+
+    /* ================================================================
+       SECCIÓN 4 — CIERRE (Mi vida es mejor)
+    ================================================================ */
+    #cierre {
+      text-align: center;
+      gap: 2.2rem;
+      background:
+        radial-gradient(ellipse 80% 65% at 50% 45%,
+          rgba(26, 58, 143, 0.28) 0%,
+          transparent 68%);
+    }
+
+    /* Badge pill */
+    .cierre-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      border: 1px solid rgba(126, 184, 255, 0.3);
+      border-radius: 100px;
+      padding: 0.5rem 1.4rem;
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      font-size: 0.68rem;
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .cierre-badge span:first-child {
+      color: var(--blue-hot);
+      font-size: 0.8rem;
+    }
+
+    .cierre-main-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 6.5vw, 3.8rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--white);
+    }
+
+    .cierre-main-title em {
+      font-style: italic;
+      color: var(--blue-hot);
+      display: block;
+    }
+
+    .cierre-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: 1.05rem;
+      color: var(--text-dim);
+      max-width: 430px;
+      line-height: 1.78;
+    }
+
+    /* Tres corazones azules */
+    .hearts-row {
+      display: flex;
+      gap: 1.1rem;
+      align-items: center;
+    }
+
+    .h-small {
+      filter:
+        drop-shadow(0 0 14px rgba(46, 109, 224, 0.6))
+        drop-shadow(0 0 30px rgba(26, 58, 143, 0.35));
+    }
+
+    .h-small:nth-child(1) { animation: heartbeat 2s 0s    ease-in-out infinite; }
+    .h-small:nth-child(2) { animation: heartbeat 2s 0.28s ease-in-out infinite; }
+    .h-small:nth-child(3) { animation: heartbeat 2s 0.56s ease-in-out infinite; }
+
+    .h-small svg { width: 42px; height: 38px; }
+
+    /* Pie de página */
+    .cierre-footer {
+      font-family: 'Lato', sans-serif;
+      font-weight: 100;
+      font-size: 0.65rem;
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      color: rgba(126, 184, 255, 0.25);
+      margin-top: 1.5rem;
+    }
+
+    /* ================================================================
+       RESPONSIVE
+    ================================================================ */
+    @media (max-width: 600px) {
+      .heart-svg  { width: 200px; height: 180px; }
+      .hero-title { font-size: 1.9rem; }
+
+      .barras-wrap { max-width: 100%; }
+      .promesas-list { max-width: 100%; }
+
+      .promesa-item { padding: 1.2rem 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FONDOS -->
+  <div class="bg-base"></div>
+  <div class="bg-noise"></div>
+  <div class="bg-vignette"></div>
+
+  <!-- PARTÍCULAS -->
+  <div class="particles" id="particles"></div>
+
+  <main>
+
+    <!-- ============================================================
+         SECCIÓN 1 — HERO: Corazón + texto principal
+    ============================================================ -->
+    <section id="hero">
+
+      <p class="hero-top-label">con todo mi corazón</p>
+
+      <!-- CORAZÓN SVG AZUL DETALLADO -->
+      <div class="heart-wrap">
+        <svg class="heart-svg" viewBox="0 0 260 240" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+
+            <!-- Gradiente principal: azul profundo → brillante -->
+            <radialGradient id="hg-main" cx="50%" cy="32%" r="70%">
+              <stop offset="0%"    stop-color="#5599ff"/>
+              <stop offset="30%"   stop-color="#2e6de0"/>
+              <stop offset="65%"   stop-color="#1a3a8f"/>
+              <stop offset="100%"  stop-color="#0a1a55"/>
+            </radialGradient>
+
+            <!-- Brillo interior blanco -->
+            <radialGradient id="hg-glow" cx="40%" cy="28%" r="52%">
+              <stop offset="0%"   stop-color="#ffffff" stop-opacity="0.55"/>
+              <stop offset="60%"  stop-color="#5599ff" stop-opacity="0.12"/>
+              <stop offset="100%" stop-color="#ffffff"  stop-opacity="0"/>
+            </radialGradient>
+
+            <!-- Borde luminoso -->
+            <linearGradient id="hg-edge" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%"   stop-color="#7ab4ff" stop-opacity="0.7"/>
+              <stop offset="100%" stop-color="#1a3a8f" stop-opacity="0.1"/>
+            </linearGradient>
+
+            <!-- Filtro glow -->
+            <filter id="f-glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="7" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+
+            <!-- Filtro sombra suave -->
+            <filter id="f-shadow">
+              <feDropShadow dx="4" dy="8" stdDeviation="10"
+                flood-color="#0a1a55" flood-opacity="0.55"/>
+            </filter>
+
+            <!-- Clip path del corazón -->
+            <clipPath id="heart-clip">
+              <path d="M130 210
+                C70 162 10 122 10 72
+                C10 40 34 16 68 16
+                C90 16 108 30 130 52
+                C152 30 170 16 192 16
+                C226 16 250 40 250 72
+                C250 122 190 162 130 210Z"/>
+            </clipPath>
+
+          </defs>
+
+          <!-- Sombra proyectada -->
+          <path d="M130 210 C70 162 10 122 10 72 C10 40 34 16 68 16 C90 16 108 30 130 52 C152 30 170 16 192 16 C226 16 250 40 250 72 C250 122 190 162 130 210Z"
+                fill="#0a1a55"
+                opacity="0.45"
+                transform="translate(4 10)"
+                filter="url(#f-shadow)"/>
+
+          <!-- Borde luminoso (ligeramente más grande) -->
+          <path d="M130 210 C70 162 10 122 10 72 C10 40 34 16 68 16 C90 16 108 30 130 52 C152 30 170 16 192 16 C226 16 250 40 250 72 C250 122 190 162 130 210Z"
+                fill="none"
+                stroke="url(#hg-edge)"
+                stroke-width="1.5"
+                opacity="0.6"/>
+
+          <!-- Cuerpo principal -->
+          <path d="M130 210 C70 162 10 122 10 72 C10 40 34 16 68 16 C90 16 108 30 130 52 C152 30 170 16 192 16 C226 16 250 40 250 72 C250 122 190 162 130 210Z"
+                fill="url(#hg-main)"
+                filter="url(#f-glow)"/>
+
+          <!-- Brillo interior animado -->
+          <path class="hg-anim"
+                d="M130 210 C70 162 10 122 10 72 C10 40 34 16 68 16 C90 16 108 30 130 52 C152 30 170 16 192 16 C226 16 250 40 250 72 C250 122 190 162 130 210Z"
+                fill="url(#hg-glow)"/>
+
+          <!-- Reflejo especular grande (izquierda) -->
+          <ellipse cx="94"  cy="65"  rx="28" ry="16" fill="white" opacity="0.14"
+                   transform="rotate(-22 94 65)"
+                   clip-path="url(#heart-clip)"/>
+
+          <!-- Reflejo especular pequeño (derecha) -->
+          <ellipse cx="175" cy="48"  rx="12" ry="7"  fill="white" opacity="0.09"
+                   transform="rotate(-18 175 48)"
+                   clip-path="url(#heart-clip)"/>
+
+          <!-- Destello puntual brillante -->
+          <circle cx="88" cy="54" r="5" fill="white" opacity="0.22"
+                  clip-path="url(#heart-clip)"/>
+          <circle cx="88" cy="54" r="2" fill="white" opacity="0.5"
+                  clip-path="url(#heart-clip)"/>
+
+          <!-- Brillo inferior sutil -->
+          <ellipse cx="130" cy="180" rx="40" ry="14" fill="#2e6de0" opacity="0.18"
+                   clip-path="url(#heart-clip)"/>
+
+        </svg>
+      </div>
+
+      <!-- Ornamento superior -->
+      <div class="ornament hero-ornament" style="animation-delay:1.55s">
+        <div class="orn-line"></div>
+        <span class="orn-icon">✦</span>
+        <div class="orn-line"></div>
+      </div>
+
+      <!-- Título principal -->
+      <h1 class="hero-title">
+        Gracias por aparecer<br>en <em>mi vida</em>
+      </h1>
+
+      <!-- Subtítulo -->
+      <p class="hero-sub">Tu presencia lo cambia todo ✦</p>
+
+      <!-- Ornamento inferior -->
+      <div class="ornament hero-ornament" style="animation-delay:1.75s">
+        <div class="orn-line"></div>
+        <span class="orn-icon">♥</span>
+        <div class="orn-line"></div>
+      </div>
+
+    </section>
+
+    <!-- ============================================================
+         SECCIÓN 2 — BARRAS: Lo que siento
+    ============================================================ -->
+    <section id="barras">
+
+      <p class="sec-label reveal">cuánto</p>
+      <h2 class="sec-title reveal d1">
+        Lo que siento<br><em>no cabe en palabras</em>
+      </h2>
+
+      <div class="barras-wrap">
+
+        <div class="barra-row reveal d1">
+          <div class="barra-meta">
+            <span class="barra-name">Admiración</span>
+            <span class="barra-pct">97%</span>
+          </div>
+          <div class="barra-track">
+            <div class="barra-fill" style="--target-w: 97%"></div>
+          </div>
+        </div>
+
+        <div class="barra-row reveal d2">
+          <div class="barra-meta">
+            <span class="barra-name">Cariño</span>
+            <span class="barra-pct">∞</span>
+          </div>
+          <div class="barra-track">
+            <div class="barra-fill" style="--target-w: 100%"></div>
+          </div>
+        </div>
+
+        <div class="barra-row reveal d3">
+          <div class="barra-meta">
+            <span class="barra-name">Gratitud</span>
+            <span class="barra-pct">92%</span>
+          </div>
+          <div class="barra-track">
+            <div class="barra-fill" style="--target-w: 92%"></div>
+          </div>
+        </div>
+
+        <div class="barra-row reveal d4">
+          <div class="barra-meta">
+            <span class="barra-name">Felicidad contigo</span>
+            <span class="barra-pct">100%</span>
+          </div>
+          <div class="barra-track">
+            <div class="barra-fill" style="--target-w: 100%"></div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ============================================================
+         SECCIÓN 3 — PROMESAS
+    ============================================================ -->
+    <section id="promesas">
+
+      <p class="sec-label reveal">mis promesas</p>
+      <h2 class="sec-title reveal d1">
+        Lo que te<br><em>prometo</em>
+      </h2>
+
+      <ul class="promesas-list">
+
+        <li class="promesa-item reveal d1">
+          <span class="promesa-num">I</span>
+          <div class="promesa-body">
+            <p class="promesa-title">Estaré cuando me necesites</p>
+            <p class="promesa-text">No importa la hora, no importa la distancia. Si me buscas, estaré.</p>
+          </div>
+        </li>
+
+        <li class="promesa-item reveal d2">
+          <span class="promesa-num">II</span>
+          <div class="promesa-body">
+            <p class="promesa-title">Nunca dejaré de valorarte</p>
+            <p class="promesa-text">Eres un regalo que no olvido agradecer. Cada día que pasa te valoro más.</p>
+          </div>
+        </li>
+
+        <li class="promesa-item reveal d3">
+          <span class="promesa-num">III</span>
+          <div class="promesa-body">
+            <p class="promesa-title">Te escucharé de verdad</p>
+            <p class="promesa-text">No solo con los oídos. Te escucharé con toda la atención que mereces.</p>
+          </div>
+        </li>
+
+        <li class="promesa-item reveal d4">
+          <span class="promesa-num">IV</span>
+          <div class="promesa-body">
+            <p class="promesa-title">Recordaré siempre lo que eres</p>
+            <p class="promesa-text">Guardaré tu esencia en lo más importante de mí para que nunca se apague.</p>
+          </div>
+        </li>
+
+        <li class="promesa-item reveal d5">
+          <span class="promesa-num">V</span>
+          <div class="promesa-body">
+            <p class="promesa-title">Seguiré eligiéndote</p>
+            <p class="promesa-text">Cada mañana, si pudiera elegir de nuevo, te volvería a elegir a ti.</p>
+          </div>
+        </li>
+
+      </ul>
+
+    </section>
+
+    <!-- ============================================================
+         SECCIÓN 4 — CIERRE: Mi vida es mejor
+    ============================================================ -->
+    <section id="cierre">
+
+      <!-- Badge pill -->
+      <div class="cierre-badge reveal">
+        <span>♥</span>
+        <span>para siempre agradecido</span>
+      </div>
+
+      <!-- Ornamento -->
+      <div class="ornament reveal d1" style="max-width:200px">
+        <div class="orn-line"></div>
+        <span class="orn-icon">✦</span>
+        <div class="orn-line"></div>
+      </div>
+
+      <!-- Título grande -->
+      <h2 class="cierre-main-title reveal d2">
+        Mi vida es mejor<br>
+        <em>porque existes tú</em>
+      </h2>
+
+      <!-- Ornamento -->
+      <div class="ornament reveal d3" style="max-width:220px">
+        <div class="orn-line"></div>
+        <span class="orn-icon">✦</span>
+        <div class="orn-line"></div>
+      </div>
+
+      <!-- Subtítulo -->
+      <p class="cierre-sub reveal d4">
+        No importa lo que venga, siempre estaré agradecido de que el
+        universo conspiró para que nuestros caminos se cruzaran.
+      </p>
+
+      <!-- Tres corazones azules -->
+      <div class="hearts-row reveal d5">
+
+        <div class="h-small">
+          <svg viewBox="0 0 260 240" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="hs1" cx="50%" cy="32%" r="70%">
+                <stop offset="0%"   stop-color="#5599ff"/>
+                <stop offset="55%"  stop-color="#2e6de0"/>
+                <stop offset="100%" stop-color="#0a1a55"/>
+              </radialGradient>
+            </defs>
+            <path d="M130 210 C70 162 10 122 10 72 C10 40 34 16 68 16 C90 16 108 30 130 52 C152 30 170 16 192 16 C226 16 250 40 250 72 C250 122 190 162 130 210Z"
+                  fill="url(#hs1)"/>
+          </svg>
+        </div>
+
+        <div class="h-small">
+          <svg viewBox="0 0 260 240" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="hs2" cx="50%" cy="32%" r="70%">
+                <stop offset="0%"   stop-color="#6aaaff"/>
+                <stop offset="55%"  stop-color="#2e6de0"/>
+                <stop offset="100%" stop-color="#0a1a55"/>
+              </radialGradient>
+            </defs>
+            <path d="M130 210 C70 162 10 122 10 72 C10 40 34 16 68 16 C90 16 108 30 130 52 C152 30 170 16 192 16 C226 16 250 40 250 72 C250 122 190 162 130 210Z"
+                  fill="url(#hs2)"/>
+          </svg>
+        </div>
+
+        <div class="h-small">
+          <svg viewBox="0 0 260 240" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="hs3" cx="50%" cy="32%" r="70%">
+                <stop offset="0%"   stop-color="#5599ff"/>
+                <stop offset="55%"  stop-color="#1a3a8f"/>
+                <stop offset="100%" stop-color="#04091a"/>
+              </radialGradient>
+            </defs>
+            <path d="M130 210 C70 162 10 122 10 72 C10 40 34 16 68 16 C90 16 108 30 130 52 C152 30 170 16 192 16 C226 16 250 40 250 72 C250 122 190 162 130 210Z"
+                  fill="url(#hs3)"/>
+          </svg>
+        </div>
+
+      </div>
+
+
+
+    </section>
+
+  </main>
+
+  <!-- ================================================================
+       JAVASCRIPT
+  ================================================================ -->
+  <script>
+    /* ------------------------------------------------------------------
+       1. PARTÍCULAS FLOTANTES EN AZUL
+    ------------------------------------------------------------------ */
+    (function spawnParticles() {
+      const container = document.getElementById('particles');
+
+      const configs = [
+        { cls: 'mini-heart', char: '♥',  count: 16 },
+        { cls: 'particle',   char: '',   count: 20 },
+        { cls: 'mini-star',  char: '✦',  count: 12 },
+      ];
+
+      configs.forEach(({ cls, char, count }) => {
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('div');
+          el.className = cls;
+          if (char) el.textContent = char;
+
+          el.style.left              = (Math.random() * 100) + 'vw';
+          el.style.animationDuration = (8 + Math.random() * 14) + 's';
+          el.style.animationDelay    = (Math.random() * 14) + 's';
+
+          if (cls === 'particle') {
+            const sz = 2 + Math.random() * 4;
+            el.style.width  = sz + 'px';
+            el.style.height = sz + 'px';
+          } else {
+            el.style.fontSize = (10 + Math.random() * 18) + 'px';
+          }
+
+          container.appendChild(el);
+        }
+      });
+    })();
+
+    /* ------------------------------------------------------------------
+       2. SCROLL REVEAL OBSERVER
+    ------------------------------------------------------------------ */
+    (function initReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    })();
+
+    /* ------------------------------------------------------------------
+       3. BARRAS: ANIMAR AL ENTRAR EN VISTA
+    ------------------------------------------------------------------ */
+    (function initBarras() {
+      const fills = document.querySelectorAll('.barra-fill');
+
+      const barObs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            /* pequeño delay para que primero aparezca la sección */
+            setTimeout(() => {
+              entry.target.classList.add('animated');
+            }, 300);
+            barObs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.3 });
+
+      fills.forEach(f => barObs.observe(f));
+    })();
+  </script>
+
+</body>
+</html>
